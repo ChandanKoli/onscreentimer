@@ -1,18 +1,22 @@
+import { getCollection } from 'astro:content';
 import { SITE_CONFIG } from '../site.config';
 import { ACTIVE_LOCALES } from '../i18n/config';
 import { TIMER_PRESETS } from '../utils/timers';
 
 export async function GET() {
-	// Discover guide pages by reading the directory during build/runtime
-	// We'll discover the English guide pages and then replicate them across locales
+	// Discover existing product guide pages
 	const guideModules = import.meta.glob('./guide/*.astro');
-	const guideSlugs = Object.keys(guideModules).map(filePath => {
+	const guideSlugs = Object.keys(guideModules).map((filePath) => {
 		const basename = filePath.split('/').pop()?.replace('.astro', '');
 		return basename === 'index' ? 'guide' : `guide/${basename}`;
 	});
 
-	// Defined static pages
-	const staticPages = [
+	// Editorial guides content collection entries
+	const editorialGuides = await getCollection('guides');
+	const editorialGuideSlugs = editorialGuides.map((entry) => `guides/${entry.id}`);
+
+	// Core localized static pages (present across all locales)
+	const localizedStaticPages = [
 		'',
 		'stopwatch',
 		'guide',
@@ -23,43 +27,50 @@ export async function GET() {
 		'tools/weeklist',
 	];
 
-	// Duration pages
-	const durationPages = TIMER_PRESETS.map(d => `timer/${d.slug}`);
+	// English-only trust, editorial, and duration pages
+	const englishStaticPages = [
+		'',
+		'about',
+		'contact',
+		'privacy-policy',
+		'terms',
+		'stopwatch',
+		'guide',
+		'guides',
+		'faq',
+		'tools/weeklist',
+	];
+	const durationPages = TIMER_PRESETS.map((d) => `timer/${d.slug}`);
 
-	// Combine all paths for English base
-	const basePaths = [...staticPages, ...guideSlugs, ...durationPages];
+	const allPaths: string[] = [
+		...englishStaticPages,
+		...guideSlugs,
+		...editorialGuideSlugs,
+		...durationPages,
+	];
 
-	// Generate all localized paths
-	const allPaths: string[] = [];
+	// Add indexable localized paths (non-English timer variants are noindex, follow)
 	for (const locale of ACTIVE_LOCALES) {
-		for (const pagePath of basePaths) {
-			const prefix = locale.prefix;
-			// Combine prefix and pagePath appropriately
-			let fullPath = prefix;
-			if (pagePath !== '') {
-				fullPath = prefix === '' ? pagePath : `${prefix}/${pagePath}`;
-			}
-
-			// Remove leading slash for URL constructor
-			if (fullPath.startsWith('/')) {
-				fullPath = fullPath.slice(1);
-			}
+		if (locale.isDefault) continue;
+		const prefix = locale.prefix.replace(/^\//, '');
+		for (const pagePath of [...localizedStaticPages, ...guideSlugs]) {
+			const fullPath = pagePath === '' ? prefix : `${prefix}/${pagePath}`;
 			allPaths.push(fullPath);
 		}
 	}
 
-	// Generate XML
 	const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-	${allPaths.map(pagePath => {
-		const url = new URL(pagePath, SITE_CONFIG.url).href;
-		// Ensure trailing slash for consistency with canonical URL
-		const finalUrl = url.endsWith('/') ? url : `${url}/`;
-		return `
+	${allPaths
+		.map((pagePath) => {
+			const url = new URL(pagePath, SITE_CONFIG.url).href;
+			const finalUrl = url.endsWith('/') ? url : `${url}/`;
+			return `
 	<url>
 		<loc>${finalUrl}</loc>
 	</url>`;
-	}).join('')}
+		})
+		.join('')}
 </urlset>`.trim();
 
 	return new Response(sitemap, {

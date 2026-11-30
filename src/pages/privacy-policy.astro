@@ -1,0 +1,136 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+---
+
+<Layout
+	title="Privacy Policy — On Screen Timer"
+	description="Privacy Policy for On Screen Timer (onscreentimer.com), covering local browser storage, Google AdSense advertising, third-party cookies, personalized vs. non-personalized ads, and opt-out controls."
+	disableHreflang={true}
+>
+	<div class="min-h-dvh flex flex-col">
+		<SiteHeader />
+
+		<main class="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 text-zinc-800 dark:text-zinc-200">
+			<div class="mb-12">
+				<h1 class="text-3xl sm:text-4xl font-bold text-zinc-950 dark:text-zinc-50 tracking-tight mb-3">
+					Privacy Policy
+				</h1>
+				<p class="text-sm text-zinc-500 dark:text-zinc-400">
+					Last updated: November 2026 &middot; Applies to <span class="font-medium text-zinc-700 dark:text-zinc-300">onscreentimer.com</span>
+				</p>
+			</div>
+
+			<article class="max-w-none space-y-8 text-zinc-600 dark:text-zinc-400 leading-relaxed">
+				<section>
+					<h2 class="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mb-3">1. Overview</h2>
+					<p>
+						On Screen Timer (<strong class="font-medium text-zinc-900 dark:text-zinc-100">onscreentimer.com</strong>) is a browser-based timer, clock, stopwatch, and task-timing utility. We designed the core product to operate without user accounts and keep your personal timer sessions and task lists stored locally in your browser rather than on application servers.
+					</p>
+				</section>
+
+				<section>
+					<h2 class="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mb-3">2. Information Stored Locally in Your Browser</h2>
+					<p class="mb-3">
+						To preserve your session across page refreshes without creating an account, On Screen Timer stores supported workspace state in your browser's <code class="font-mono text-sm px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100">localStorage</code>:
+					</p>
+					<ul class="list-disc pl-5 mt-2 space-y-1.5">
+						<li>Timer, Stopwatch, and lap-split state</li>
+						<li>Mini To-do tasks, task statuses, and elapsed task durations</li>
+						<li>Weeklist planner entries and local daily progress history</li>
+						<li>Display mode, style, size, and 12h/24h clock format preferences</li>
+						<li>Light/dark theme, sound/volume preferences, and Study Block Preset selection</li>
+						<li>Your analytics consent choice</li>
+					</ul>
+					<p class="mt-3">
+						This local workspace data stays on your device and is not uploaded to an On Screen Timer user database. You can erase it at any time by clearing site data or <code class="font-mono text-sm px-1 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100">localStorage</code> in your browser settings.
+					</p>
+				</section>
+
+				<section>
+					<h2 class="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mb-3">3. Google AdSense &amp; Third-Party Advertising</h2>
+					<p class="mb-3">
+						To keep On Screen Timer free to use without subscriptions or paywalls, we use <strong class="font-medium text-zinc-900 dark:text-zinc-100">Google AdSense</strong> to serve advertisements on the website.
+					</p>
+					<ul class="list-disc pl-5 space-y-2.5">
+						<li>
+							<strong class="font-medium text-zinc-900 dark:text-zinc-100">Third-party ad serving &amp; cookies:</strong> Third-party vendors, including Google, use cookies (such as Google advertising cookies) and similar browser identifiers to serve ads based on your prior visits to this website or other websites on the Internet.
+						</li>
+						<li>
+							<strong class="font-medium text-zinc-900 dark:text-zinc-100">Personalized vs. non-personalized ads:</strong> Depending on your region, browser settings, and consent choices, Google AdSense may serve <em>personalized ads</em> (tailored using cookies and prior browsing interests) or <em>non-personalized ads</em>. Non-personalized ads do not use your past browsing behavior to build an interest profile, though they may still use cookies or local storage for frequency capping, aggregated ad reporting, and fraud prevention.
+						</li>
+					</ul>
+				</section>
+
+				<section>
+					<h2 class="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mb-3">4. Opt-Out &amp; Advertising Controls</h2>
+					<p class="mb-3">
+						You have several straightforward options to control or opt out of personalized advertising:
+					</p>
+					<ul class="list-disc pl-5 space-y-2">
+						<li>
+							<strong class="font-medium text-zinc-900 dark:text-zinc-100">Google Ad Settings:</strong> You may opt out of personalized advertising by visiting <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 underline underline-offset-4">Google Ads Settings</a> or <a href="https://myadcenter.google.com/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 underline underline-offset-4">My Ad Center</a>.
+						</li>
+						<li>
+							<strong class="font-medium text-zinc-900 dark:text-zinc-100">Industry Opt-Out Tools:</strong> You can opt out of third-party vendors' use of cookies for personalized advertising by visiting <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 underline underline-offset-4">www.aboutads.info/choices</a> (DAA) or, for visitors in the EEA and UK, <a href="https://www.youronlinechoices.eu/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 underline underline-offset-4">www.youronlinechoices.eu</a> (EDAA).
+						</li>
+						<li>
+							<strong class="font-medium text-zinc-900 dark:text-zinc-100">Browser Cookie Settings:</strong> Most web browsers allow you to block third-party cookies, clear existing cookies, or browse in private windows. Note that blocking all site storage may reset your saved timer tasks and theme preferences.
+						</li>
+					</ul>
+				</section>
+
+				<section>
+					<h2 class="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mb-3">5. Optional Google Analytics</h2>
+					<p class="mb-3">
+						On Screen Timer uses optional Google Analytics solely to understand aggregate site usage (such as popular timer durations and page performance).
+					</p>
+					<p>
+						By default, analytics storage is denied and the Google Analytics script does not load before you click Accept on the consent banner. You can decline analytics completely or reopen and update your choice at any time using the <strong class="font-medium text-zinc-900 dark:text-zinc-100">Analytics preferences</strong> button in the footer. Your normal timer and task state continues working identically regardless of your analytics choice.
+					</p>
+				</section>
+
+				<section>
+					<h2 class="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mb-3">6. Hosting &amp; Standard Network Logs</h2>
+					<p>
+						On Screen Timer is delivered as a static website via Cloudflare Pages. When your browser requests pages, scripts, or stylesheets, standard network request metadata (such as IP address, user-agent string, timestamp, and requested path) is processed by our hosting infrastructure for content delivery, security, and abuse prevention.
+					</p>
+				</section>
+
+				<section>
+					<h2 class="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mb-3">7. Children's Privacy</h2>
+					<p>
+						On Screen Timer is a general-audience productivity utility and is not knowingly directed at children under the age of 13. We do not knowingly collect personal account profiles or registration data from children.
+					</p>
+				</section>
+
+				<section>
+					<h2 class="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mb-3">8. Updates &amp; Contact</h2>
+					<p class="mb-3">
+						This Privacy Policy may be updated from time to time to reflect service improvements, advertising disclosures, or legal changes. Any updates will be posted on this page with a revised date.
+					</p>
+					<p>
+						If you have questions about this policy or your privacy choices, please visit our <a href="/contact/" class="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 underline underline-offset-4">Contact page</a> or email <a href="mailto:contact@onscreentimer.com" class="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 underline underline-offset-4">contact@onscreentimer.com</a>.
+					</p>
+				</section>
+			</article>
+		</main>
+
+		<SiteFooter />
+	</div>
+</Layout>
+
+<script>
+	const themeBtn = document.getElementById('btn-theme');
+	if (themeBtn) {
+		themeBtn.addEventListener('click', () => {
+			const isDark = document.documentElement.classList.toggle('dark');
+			try {
+				localStorage.setItem('ost_theme', isDark ? 'dark' : 'light');
+			} catch {
+				// Ignore storage access errors
+			}
+		});
+	}
+</script>

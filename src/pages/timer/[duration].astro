@@ -1,4 +1,5 @@
 ---
+import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import { getLocaleFromUrl } from '../../i18n/utils.ts';
 import { useTranslations } from '../../i18n/ui.ts';
@@ -6,70 +7,54 @@ import TimerWorkspace from '../../components/TimerWorkspace.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import ProgressSettings from '../../components/ProgressSettings.astro';
-import { getTimerStaticPaths } from '../../utils/timers.ts';
+import { TIMER_PRESETS, getTimerStaticPaths, type TimerPreset } from '../../utils/timers.ts';
 
 export function getStaticPaths() {
 	return getTimerStaticPaths();
 }
 
 const { duration } = Astro.params;
-const { seconds, minutes } = Astro.props;
+const { seconds, minutes, preset } = Astro.props as {
+	seconds: number;
+	minutes: number;
+	preset: TimerPreset;
+};
 
-const title = `${minutes} Minute Timer — On Screen Timer`;
-const description = `A free online ${minutes} minute timer. Works directly in your browser.`;
+const allGuides = await getCollection('guides');
+const guideBySlug = new Map(allGuides.map((entry) => [entry.id, entry]));
+const relatedGuides = preset.relatedGuideSlugs
+	.map((slug) => guideBySlug.get(slug))
+	.filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
 
-let content = [];
-if (minutes === 1) {
-	content = [
-		"A 1 minute timer can be useful for very short timed actions, a quick review, or a rapid check and reset.",
-		"When you press Start, the timer will count down from 1 minute. It will alert you when it reaches zero."
-	];
-} else if (minutes === 5) {
-	content = [
-		"A 5 minute timer is useful for a quick review, a short break, or a small timed task.",
-		"When you press Start, the timer will count down from 5 minutes. You can also use the To-do list to track your tasks."
-	];
-} else if (minutes === 10) {
-	content = [
-		"A 10 minute timer is a good option for a short focus sprint, a review session, or a presentation practice segment.",
-		"When you press Start, the timer will count down from 10 minutes. Feel free to minimize the To-do list for a more distraction-free experience."
-	];
-} else if (minutes === 15) {
-	content = [
-		"A 15 minute timer may suit a focused review or a reading and practice block.",
-		"When you press Start, the timer will count down from 15 minutes. It will alert you when it reaches zero."
-	];
-} else if (minutes === 20) {
-	content = [
-		"A 20 minute timer can be useful for a short study or work sprint, or a reading and practice session.",
-		"When you press Start, the timer will count down from 20 minutes."
-	];
-} else if (minutes === 25) {
-	content = [
-		"A 25 minute timer is a common duration for Pomodoro-style focus blocks.",
-		"When you press Start, the timer will count down from 25 minutes. Note that On Screen Timer does not automatically run a Pomodoro break after this timer unless you configure it using Study Block Presets."
-	];
-} else if (minutes === 30) {
-	content = [
-		"A 30 minute timer is useful for a half-hour study, work, or practice session.",
-		"When you press Start, the timer will count down from 30 minutes. You can use the To-do list to keep track of what you want to achieve in this half hour."
-	];
-} else if (minutes === 60) {
-	content = [
-		"A 60 minute (1 hour) timer can be useful for an extended study or work session.",
-		"When you press Start, the 1 hour timer will count down. If you need a more structured session with built-in breaks, consider reading the Study & Focus guide or checking out our Study Block Presets in the settings."
-	];
-} else {
-	content = [
-		`A ${minutes} minute timer can be useful for timed tasks, a focused study or work session, or a timed break.`,
-		`When you press Start, the timer will count down from ${minutes} minutes. It will alert you when it reaches zero.`
-	];
-}
+const presetBySlug = new Map(TIMER_PRESETS.map((item) => [item.slug, item]));
+const nearbyPresets = preset.relatedDurations
+	.map((slug) => presetBySlug.get(slug))
+	.filter((item): item is TimerPreset => Boolean(item));
+
+const title = `${preset.title} — On Screen Timer`;
+const description = preset.metaDescription;
+
+const faqSchema = {
+	'@context': 'https://schema.org',
+	'@type': 'FAQPage',
+	mainEntity: preset.faqs.map((faq) => ({
+		'@type': 'Question',
+		name: faq.question,
+		acceptedAnswer: {
+			'@type': 'Answer',
+			text: faq.answer,
+		},
+	})),
+};
 
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
 ---
-<Layout title={title} description={description}>
+<Layout title={title} description={description} disableHreflang={true}>
+	<Fragment slot="head">
+		<script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+	</Fragment>
+
 	<!-- Viewport Wrapper --><div class="flex flex-col min-h-[100svh]">
 		<!-- Header -->
 		<SiteHeader />
@@ -134,50 +119,84 @@ const t = useTranslations(locale);
 
 		<!-- Content Section -->
 		<section class="w-full max-w-3xl mx-auto px-4 sm:px-6 py-12 lg:py-16 border-t border-zinc-200 dark:border-zinc-800 group-data-[size=full]/body:hidden">
-			<h1 class="text-2xl font-bold text-zinc-900 dark:text-zinc-100 mb-6">{minutes} Minute Timer</h1>
+			<h1 class="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-100 mb-6 tracking-tight">{preset.title}</h1>
 
-			<div class="prose prose-zinc dark:prose-invert text-zinc-600 dark:text-zinc-400">
-				{content.map((paragraph) => (
+			<div class="text-zinc-600 dark:text-zinc-400 leading-relaxed">
+				{preset.overview.map((paragraph) => (
 					<p class="mb-4">{paragraph}</p>
 				))}
 
-				<h2 class="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mt-8 mb-4">Common Uses</h2>
-				<p>This timer can be used alongside the built-in To-do list to help you stay focused on your current task without distraction.</p>
-
-				<h2 class="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mt-8 mb-4">FAQ</h2>
-				<div class="space-y-4">
-					<details class="group border border-zinc-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-zinc-900">
-						<summary class="flex items-center justify-between cursor-pointer p-4 font-medium text-sm text-zinc-900 dark:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-xl">
-							How do I start the {minutes} minute timer?
-							<svg class="w-4 h-4 text-zinc-400 group-open:rotate-180 transition-transform shrink-0 ml-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
-						</summary>
-						<div class="p-4 pt-0 text-sm leading-relaxed space-y-2 text-zinc-600 dark:text-zinc-400">
-							<p>Simply press the Start button on the timer above. It is already set to {minutes} minutes.</p>
+				<h2 class="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mt-10 mb-4">Practical Uses for a {minutes} Minute Timer</h2>
+				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+					{preset.useCases.map((useCase) => (
+						<div class="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+							<h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-1.5">{useCase.title}</h3>
+							<p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">{useCase.detail}</p>
 						</div>
-					</details>
-					<details class="group border border-zinc-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-zinc-900">
-						<summary class="flex items-center justify-between cursor-pointer p-4 font-medium text-sm text-zinc-900 dark:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-xl">
-							What happens when it reaches zero?
-							<svg class="w-4 h-4 text-zinc-400 group-open:rotate-180 transition-transform shrink-0 ml-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
-						</summary>
-						<div class="p-4 pt-0 text-sm leading-relaxed space-y-2 text-zinc-600 dark:text-zinc-400">
-							<p>The timer will alert you with a sound (if enabled) and a visual indicator when the time is up.</p>
-						</div>
-					</details>
-					<details class="group border border-zinc-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-zinc-900">
-						<summary class="flex items-center justify-between cursor-pointer p-4 font-medium text-sm text-zinc-900 dark:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-xl">
-							Can I pause and resume it?
-							<svg class="w-4 h-4 text-zinc-400 group-open:rotate-180 transition-transform shrink-0 ml-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
-						</summary>
-						<div class="p-4 pt-0 text-sm leading-relaxed space-y-2 text-zinc-600 dark:text-zinc-400">
-							<p>Yes, you can pause the timer at any point and resume when you are ready.</p>
-						</div>
-					</details>
+					))}
 				</div>
 
-				<p class="mt-8">
-					<a href="/" class="text-blue-600 dark:text-blue-400 hover:underline">Set a different time &rarr;</a>
-				</p>
+				<h2 class="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mt-10 mb-4">Workflow &amp; Setup Notes</h2>
+				<ul class="list-disc pl-5 space-y-2.5 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 mb-8">
+					{preset.setupNotes.map((note) => (
+						<li>{note}</li>
+					))}
+				</ul>
+
+				{relatedGuides.length > 0 && (
+					<div class="mt-10 p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+						<div class="flex items-center justify-between gap-2 mb-3">
+							<h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">Related Focus Guides</h2>
+							<a href="/guides/" class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline">All guides &rarr;</a>
+						</div>
+						<ul class="space-y-3">
+							{relatedGuides.map((guide) => (
+								<li>
+									<a href={`/guides/${guide.id}/`} class="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-sm">
+										<span class="text-sm font-medium text-blue-600 dark:text-blue-400 group-hover:underline">{guide.data.title}</span>
+										<span class="block text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">{guide.data.category} &middot; {guide.data.readingTime}</span>
+									</a>
+								</li>
+							))}
+						</ul>
+					</div>
+				)}
+
+				<h2 class="text-xl font-semibold text-zinc-900 dark:text-zinc-100 mt-10 mb-4">Frequently Asked Questions</h2>
+				<div class="space-y-4">
+					{preset.faqs.map((faq) => (
+						<details class="group border border-zinc-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-zinc-900">
+							<summary class="flex items-center justify-between cursor-pointer p-4 font-medium text-sm text-zinc-900 dark:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-xl">
+								{faq.question}
+								<svg class="w-4 h-4 text-zinc-400 group-open:rotate-180 transition-transform shrink-0 ml-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
+							</summary>
+							<div class="p-4 pt-0 text-sm leading-relaxed space-y-2 text-zinc-600 dark:text-zinc-400">
+								<p>{faq.answer}</p>
+							</div>
+						</details>
+					))}
+				</div>
+
+				{nearbyPresets.length > 0 && (
+					<div class="mt-10 pt-8 border-t border-zinc-200 dark:border-zinc-800">
+						<h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider mb-3">Compare Nearby Durations</h2>
+						<div class="flex flex-wrap gap-2">
+							{nearbyPresets.map((item) => (
+								<a
+									href={`/timer/${item.slug}/`}
+									class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-sm font-medium text-zinc-700 dark:text-zinc-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+								>
+									{item.minutes === 1 ? '1 Minute Timer' : `${item.minutes} Minute Timer`}
+								</a>
+							))}
+						</div>
+					</div>
+				)}
+
+				<div class="mt-8 flex flex-wrap items-center justify-between gap-4">
+					<a href="/" class="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline">Set a custom duration &rarr;</a>
+					<a href="/guides/" class="text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:underline">Browse Focus Guides &rarr;</a>
+				</div>
 			</div>
 		</section>
 
@@ -264,7 +283,6 @@ const t = useTranslations(locale);
 	}
 
 	// Initialize Workspace Controller with override from window
-	// Need to safely get it as TypeScript might complain if we don't extend Window
 	const win = window as any;
 	initWorkspaceController({ overrideTimerDuration: win.OST_OVERRIDE_DURATION });
 </script>

@@ -11,7 +11,9 @@ interface Props {
 	ogType?: string;
 	ogImage?: string;
 	noindex?: boolean;
+	robots?: string;
 	disableHreflang?: boolean;
+	canonical?: string;
 }
 
 const {
@@ -20,7 +22,9 @@ const {
 	ogType = 'website',
 	ogImage = '/web-app-manifest-512x512.png',
 	noindex = false,
-	disableHreflang = false
+	robots,
+	disableHreflang = false,
+	canonical
 } = Astro.props;
 
 const currentLocaleId = getLocaleFromUrl(Astro.url);
@@ -40,11 +44,13 @@ const lastCanonicalSegment = canonicalPath.split('/').pop() || '';
 if (!canonicalPath.endsWith('/') && !lastCanonicalSegment.includes('.')) {
     canonicalPath = `${canonicalPath}/`;
 }
-const canonicalURL = new URL(canonicalPath, Astro.site).href;
+const canonicalURL = canonical ? new URL(canonical, Astro.site).href : new URL(canonicalPath, Astro.site).href;
 
 const isErrorPage = basePath === '/404' || basePath === '/404/' || basePath.endsWith('/404.html') || basePath === '/500' || basePath === '/500/' || basePath.endsWith('/500.html');
 const shouldDisableHreflang = disableHreflang || isErrorPage;
-const shouldNoindex = noindex || isErrorPage;
+const robotsMeta = isErrorPage
+	? 'noindex, nofollow'
+	: robots ?? (noindex ? 'noindex, nofollow' : undefined);
 
 const activeHreflangs = ACTIVE_LOCALES.map(loc => {
     let altPath = loc.prefix === '' ? `/${cleanPath}` : `${loc.prefix}/${cleanPath}`;
@@ -79,8 +85,8 @@ const xDefaultUrl = new URL(xDefaultPath, Astro.site).href;
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 		<meta name="description" content={description} />
-		{shouldNoindex && (
-			<meta name="robots" content="noindex, nofollow" />
+		{robotsMeta && (
+			<meta name="robots" content={robotsMeta} />
 		)}
 		<link rel="canonical" href={canonicalURL} />
 		

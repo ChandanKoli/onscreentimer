@@ -163,6 +163,10 @@ export const ui = {
     'consent.accept': 'Accept',
     'consent.reject': 'Reject',
     'consent.privacy': 'Privacy',
+    'footer.about': 'About',
+    'footer.privacyPolicy': 'Privacy Policy',
+    'footer.focusGuides': 'Focus Guides',
+    'nav.guides': 'Focus Guides',
     'footer.analytics': 'Analytics preferences',
 
     // Parser Errors
@@ -379,6 +383,10 @@ export const ui = {
     'consent.accept': 'Aceptar',
     'consent.reject': 'Rechazar',
     'consent.privacy': 'Privacidad',
+    'footer.about': 'Acerca de',
+    'footer.privacyPolicy': 'Política de privacidad',
+    'footer.focusGuides': 'Guías de enfoque',
+    'nav.guides': 'Guías de enfoque',
     'footer.analytics': 'Preferencias de Analytics',
 
     // Parser Errors
@@ -595,6 +603,10 @@ export const ui = {
     'consent.accept': 'Aceitar',
     'consent.reject': 'Rejeitar',
     'consent.privacy': 'Privacidade',
+    'footer.about': 'Sobre',
+    'footer.privacyPolicy': 'Política de privacidade',
+    'footer.focusGuides': 'Guias de foco',
+    'nav.guides': 'Guias de foco',
     'footer.analytics': 'Preferências do Analytics',
 
     // Parser Errors
@@ -792,6 +804,10 @@ export const ui = {
     'consent.accept': 'Accepter',
     'consent.reject': 'Refuser',
     'consent.privacy': 'Confidentialité',
+    'footer.about': 'À propos',
+    'footer.privacyPolicy': 'Politique de confidentialité',
+    'footer.focusGuides': 'Guides de concentration',
+    'nav.guides': 'Guides de concentration',
     'footer.analytics': 'Préférences Analytics',
 
     // Parser Errors
@@ -1008,6 +1024,10 @@ export const ui = {
     'consent.accept': 'Accetta',
     'consent.reject': 'Rifiuta',
     'consent.privacy': 'Privacy',
+    'footer.about': 'Chi siamo',
+    'footer.privacyPolicy': 'Informativa sulla privacy',
+    'footer.focusGuides': 'Guide al focus',
+    'nav.guides': 'Guide al focus',
     'footer.analytics': 'Preferenze Analytics',
 
     // Parser Errors
@@ -1225,6 +1245,10 @@ export const ui = {
     'consent.accept': '同意する',
     'consent.reject': '拒否する',
     'consent.privacy': 'プライバシー',
+    'footer.about': '概要',
+    'footer.privacyPolicy': 'プライバシーポリシー',
+    'footer.focusGuides': '集中ガイド',
+    'nav.guides': '集中ガイド',
     'footer.analytics': 'Analytics の設定',
 
     // Parser Errors
@@ -1440,6 +1464,10 @@ export const ui = {
     'consent.accept': 'Akzeptieren',
     'consent.reject': 'Ablehnen',
     'consent.privacy': 'Datenschutz',
+    'footer.about': 'Über uns',
+    'footer.privacyPolicy': 'Datenschutzerklärung',
+    'footer.focusGuides': 'Fokus-Guides',
+    'nav.guides': 'Fokus-Guides',
     'footer.analytics': 'Analytics-Einstellungen',
 
     // Parser Errors
@@ -1657,6 +1685,10 @@ export const ui = {
     'consent.accept': '수락',
     'consent.reject': '거부',
     'consent.privacy': '개인정보 보호',
+    'footer.about': '소개',
+    'footer.privacyPolicy': '개인정보 처리방침',
+    'footer.focusGuides': '집중 가이드',
+    'nav.guides': '집중 가이드',
     'footer.analytics': 'Analytics 환경설정',
 
     // Parser Errors

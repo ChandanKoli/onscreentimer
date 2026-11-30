@@ -19,8 +19,14 @@ if (cleanPath !== '/' && cleanPath.endsWith('/')) {
 const isHome = cleanPath === '/';
 const isWeeklist = cleanPath.startsWith('/tools/weeklist');
 const isStopwatch = cleanPath === '/stopwatch';
-const isGuide = cleanPath.startsWith('/guide');
+const isGuide = cleanPath === '/guide' || cleanPath.startsWith('/guide/');
+const isGuides = cleanPath === '/guides' || cleanPath.startsWith('/guides/');
 const isFaq = cleanPath === '/faq';
+const isEnglishOnlyPath =
+	cleanPath === '/about' ||
+	cleanPath === '/privacy-policy' ||
+	isGuides;
+const isErrorPath = cleanPath === '/404' || cleanPath === '/500' || cleanPath === '/404.html' || cleanPath === '/500.html';
 
 const t = useTranslations(currentLocaleId);
 const prefixPath = (path: string) => getRelativeLocaleUrl(currentLocaleId, path);
@@ -72,14 +78,19 @@ const prefixPath = (path: string) => getRelativeLocaleUrl(currentLocaleId, path)
 						<span>{currentLocale.name}</span>
 					</button>
 					<div id="language-menu" class="hidden absolute right-0 mt-1 w-32 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-md shadow-lg overflow-hidden z-50">
-						{ACTIVE_LOCALES.map(loc => (
-							<a
-								href={getRelativeLocaleUrl(loc.id as any, pathname.replace(currentLocale.prefix, '') || '/')}
-								class={`block px-4 py-2 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors ${loc.id === currentLocaleId ? 'font-medium text-blue-600 dark:text-blue-400 bg-zinc-50 dark:bg-zinc-800/50' : 'text-zinc-700 dark:text-zinc-300'}`}
-							>
-								{loc.name}
-							</a>
-						))}
+						{ACTIVE_LOCALES.map(loc => {
+							const targetPath = isErrorPath || (isEnglishOnlyPath && loc.id !== 'en')
+								? '/'
+								: (pathname.replace(currentLocale.prefix, '') || '/');
+							return (
+								<a
+									href={getRelativeLocaleUrl(loc.id as any, targetPath)}
+									class={`block px-4 py-2 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors ${loc.id === currentLocaleId ? 'font-medium text-blue-600 dark:text-blue-400 bg-zinc-50 dark:bg-zinc-800/50' : 'text-zinc-700 dark:text-zinc-300'}`}
+								>
+									{loc.name}
+								</a>
+							);
+						})}
 					</div>
 				</div>
 
@@ -115,7 +126,7 @@ const prefixPath = (path: string) => getRelativeLocaleUrl(currentLocaleId, path)
 		</div>
 
 		<!-- ROW 2: Nav -->
-		<nav aria-label={t("aria.primaryNav")} class="flex items-center gap-3 sm:gap-6">
+		<nav aria-label={t("aria.primaryNav")} class="flex flex-wrap items-center gap-3 sm:gap-6">
 			<div class="relative group">
 				<button
 					type="button"
@@ -156,7 +167,7 @@ const prefixPath = (path: string) => getRelativeLocaleUrl(currentLocaleId, path)
 			</div>
 			<a
 				href={prefixPath("/guide/")}
-				class={`text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-sm px-1 py-0.5 ${
+				class={`text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-sm px-1 py-0.5 ${
 					isGuide
 					? 'text-blue-600 dark:text-blue-400'
 					: 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
@@ -166,8 +177,19 @@ const prefixPath = (path: string) => getRelativeLocaleUrl(currentLocaleId, path)
 				{t('nav.guide')}
 			</a>
 			<a
+				href="/guides/"
+				class={`text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-sm px-1 py-0.5 ${
+					isGuides
+					? 'text-blue-600 dark:text-blue-400'
+					: 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
+				}`}
+				aria-current={isGuides ? 'page' : undefined}
+			>
+				{t('nav.guides')}
+			</a>
+			<a
 				href={prefixPath("/faq/")}
-				class={`text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-sm px-1 py-0.5 ${
+				class={`text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-sm px-1 py-0.5 ${
 					isFaq
 					? 'text-blue-600 dark:text-blue-400'
 					: 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'

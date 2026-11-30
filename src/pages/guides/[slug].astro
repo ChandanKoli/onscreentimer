@@ -1,0 +1,206 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import { TIMER_PRESETS } from '../../utils/timers.ts';
+
+export async function getStaticPaths() {
+	const guides = (await getCollection('guides')).sort(
+		(a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
+	);
+	return guides.map((entry) => ({
+		params: { slug: entry.id },
+		props: { entry, allGuides: guides },
+	}));
+}
+
+const { entry, allGuides } = Astro.props;
+const { Content } = await render(entry);
+
+const presetBySlug = new Map(TIMER_PRESETS.map((preset) => [preset.slug, preset]));
+const relatedPresets = entry.data.relatedDurations
+	.map((slug) => presetBySlug.get(slug))
+	.filter((preset): preset is NonNullable<typeof preset> => Boolean(preset));
+
+const moreGuides = allGuides
+	.filter((g) => g.id !== entry.id)
+	.sort((a, b) => {
+		const aSameCat = a.data.category === entry.data.category ? 0 : 1;
+		const bSameCat = b.data.category === entry.data.category ? 0 : 1;
+		return aSameCat - bSameCat;
+	})
+	.slice(0, 3);
+
+const formattedDate = entry.data.publishedAt.toLocaleDateString('en-US', {
+	year: 'numeric',
+	month: 'long',
+	day: 'numeric',
+	timeZone: 'UTC',
+});
+
+const articleSchema = {
+	'@context': 'https://schema.org',
+	'@type': 'Article',
+	headline: entry.data.title,
+	description: entry.data.description,
+	datePublished: entry.data.publishedAt.toISOString(),
+	articleSection: entry.data.category,
+	publisher: {
+		'@type': 'Organization',
+		name: 'On Screen Timer',
+		url: 'https://onscreentimer.com/',
+	},
+	mainEntityOfPage: {
+		'@type': 'WebPage',
+		'@id': `https://onscreentimer.com/guides/${entry.id}/`,
+	},
+};
+---
+
+<Layout
+	title={`${entry.data.title} — On Screen Timer Guides`}
+	description={entry.data.description}
+	ogType="article"
+	disableHreflang={true}
+>
+	<Fragment slot="head">
+		<script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
+	</Fragment>
+
+	<div class="min-h-dvh flex flex-col">
+		<SiteHeader />
+
+		<main class="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 text-zinc-800 dark:text-zinc-200">
+			<!-- Back Navigation -->
+			<nav aria-label="Breadcrumb" class="mb-6">
+				<a
+					href="/guides/"
+					class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-sm"
+				>
+					<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
+						<path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+					</svg>
+					All Focus Guides
+				</a>
+			</nav>
+
+			<!-- Article Header -->
+			<header class="mb-10 pb-8 border-b border-zinc-200 dark:border-zinc-800">
+				<div class="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 mb-3">
+					<span class="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-medium">
+						{entry.data.category}
+					</span>
+					<span aria-hidden="true">&middot;</span>
+					<span>{entry.data.readingTime}</span>
+					<span aria-hidden="true">&middot;</span>
+					<time datetime={entry.data.publishedAt.toISOString().slice(0, 10)}>{formattedDate}</time>
+				</div>
+
+				<h1 class="text-3xl sm:text-4xl font-bold text-zinc-950 dark:text-zinc-50 tracking-tight leading-[1.18] mb-4">
+					{entry.data.title}
+				</h1>
+
+				<p class="text-lg text-zinc-600 dark:text-zinc-400 leading-relaxed">
+					{entry.data.description}
+				</p>
+			</header>
+
+			<!-- Related Timer Quick Launchers -->
+			{relatedPresets.length > 0 && (
+				<aside class="mb-10 p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs">
+					<h2 class="text-xs font-semibold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider mb-3">
+						Launch Related Preset Timers
+					</h2>
+					<div class="flex flex-wrap gap-2.5">
+						{relatedPresets.map((preset) => (
+							<a
+								href={`/timer/${preset.slug}/`}
+								class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 hover:bg-zinc-100 dark:bg-zinc-950 dark:hover:bg-zinc-800 text-sm font-medium text-zinc-800 dark:text-zinc-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+							>
+								<span class="tabular-nums font-mono text-blue-600 dark:text-blue-400">
+									{preset.minutes}m
+								</span>
+								<span>{preset.minutes === 1 ? '1 Minute Timer' : `${preset.minutes} Minute Timer`}</span>
+							</a>
+						))}
+					</div>
+				</aside>
+			)}
+
+			<!-- Markdown Article Body -->
+			<article class="guide-prose">
+				<Content />
+			</article>
+
+			<!-- Related Guides -->
+			{moreGuides.length > 0 && (
+				<section class="mt-14 pt-8 border-t border-zinc-200 dark:border-zinc-800">
+					<div class="flex items-center justify-between mb-5">
+						<h2 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+							More Focus Guides
+						</h2>
+						<a
+							href="/guides/"
+							class="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-sm"
+						>
+							View all &rarr;
+						</a>
+					</div>
+					<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+						{moreGuides.map((g) => (
+							<a
+								href={`/guides/${g.id}/`}
+								class="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors flex flex-col justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+							>
+								<div>
+									<div class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+										{g.data.category} &middot; {g.data.readingTime}
+									</div>
+									<div class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 leading-snug">
+										{g.data.title}
+									</div>
+								</div>
+								<span class="text-xs font-medium text-blue-600 dark:text-blue-400 mt-1">
+									Read guide &rarr;
+								</span>
+							</a>
+						))}
+					</div>
+				</section>
+			)}
+
+			<!-- Bottom Navigation -->
+			<div class="pt-10 mt-10 border-t border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+				<a
+					href="/guides/"
+					class="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-sm"
+				>
+					&larr; Back to All Focus Guides
+				</a>
+				<a
+					href="/"
+					class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 shrink-0"
+				>
+					Open On Screen Timer &rarr;
+				</a>
+			</div>
+		</main>
+
+		<SiteFooter />
+	</div>
+</Layout>
+
+<script>
+	const themeBtn = document.getElementById('btn-theme');
+	if (themeBtn) {
+		themeBtn.addEventListener('click', () => {
+			const isDark = document.documentElement.classList.toggle('dark');
+			try {
+				localStorage.setItem('ost_theme', isDark ? 'dark' : 'light');
+			} catch {
+				// Ignore storage access errors
+			}
+		});
+	}
+</script>
